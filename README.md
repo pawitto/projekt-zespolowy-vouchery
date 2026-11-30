@@ -106,6 +106,7 @@ Frontend powinien rozpoznawać błąd po polu `code` (`detail` to komunikat dla 
 | 409  | `VOUCHER_ALREADY_USED` | voucher już zrealizowany                                     |
 | 409  | `VOUCHER_EXPIRED`      | voucher po terminie ważności                                 |
 | 422  | —                      | błąd walidacji danych wejściowych (standard FastAPI: lista błędów w `detail`) |
+| 500  | `INTERNAL_ERROR`       | nieprzewidziany błąd serwera, np. baza danych nie działa     |
 
 ## Testy
 

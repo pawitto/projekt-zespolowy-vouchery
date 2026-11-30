@@ -25,6 +25,15 @@ def handle_domain_error(request: Request, exc: DomainError) -> JSONResponse:
     )
 
 
+@app.exception_handler(Exception)
+def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+    """Nieprzewidziany błąd: ten sam format JSON co błędy biznesowe, bez szczegółów dla klienta."""
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Wystąpił błąd serwera", "code": "INTERNAL_ERROR"},
+    )
+
+
 @app.get("/health", tags=["system"])
 def health(db: DbSession) -> dict[str, str]:
     db.execute(text("SELECT 1"))
