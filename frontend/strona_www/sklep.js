@@ -1,4 +1,8 @@
-// Prototyp katalogu WWW. Dane i zakup nie sa polaczone z backendem.
+// Katalog WWW. Oferty i zakup ida przez API VoucherHub (backend FastAPI).
+// Gdy API nie odpowiada, strona przechodzi na dane demonstracyjne.
+// Adres API: domyslnie http://127.0.0.1:8000, mozna zmienic parametrem ?api=https://adres-api
+const API_URL = (new URLSearchParams(location.search).get("api") || "http://127.0.0.1:8000").replace(/\/$/, "");
+
 class SklepVoucherow {
     constructor() {
         this.oferty = [
@@ -7,6 +11,7 @@ class SklepVoucherow {
             { id: 3, partner: "C", partnerNazwa: "Hotel", nazwa: "Weekendowy nocleg", cena: 540, limitUzyc: 1, kody: 1, opis: "Voucher na usługę hotelową." },
             { id: 4, partner: "pakiet", partnerNazwa: "Pakiet A/B/C", nazwa: "Pobyt + masaż + trening", cena: 800, limitUzyc: 1, kody: 3, opis: "Jedna transakcja, trzy osobne kody." }
         ];
+        this.trybApi = false;
         this.wybranaOferta = null;
         this.numerZakupu = 0;
         this.listaOfert = document.getElementById("listaOfert");
@@ -17,6 +22,36 @@ class SklepVoucherow {
         document.getElementById("anulujZakup").addEventListener("click", () => this.wrocDoOfert());
         document.getElementById("nowyZakup").addEventListener("click", () => this.wrocDoOfert());
         this.pokazOferty();
+        this.wczytajOfertyZApi();
+    }
+
+    async wczytajOfertyZApi() {
+        try {
+            const odpowiedz = await fetch(`${API_URL}/api/v1/offers`, { headers: { Accept: "application/json" } });
+            if (!odpowiedz.ok) throw new Error(`HTTP ${odpowiedz.status}`);
+            const dane = await odpowiedz.json();
+            this.oferty = dane.map((o) => ({
+                id: o.id,
+                partner: String(o.partner.id),
+                partnerNazwa: o.partner.name,
+                nazwa: o.name,
+                cena: Number(o.price),
+                kody: 1,
+                opis: `${o.description} Ważność ${o.validity_days} dni.`
+            }));
+            this.trybApi = true;
+            this.ustawFiltrPartnerow();
+            this.pokazOferty();
+            console.info(`VoucherHub: oferty z API (${API_URL}), liczba: ${this.oferty.length}`);
+        } catch (blad) {
+            console.warn(`VoucherHub: API niedostępne (${API_URL}), zostają dane demonstracyjne.`, blad);
+        }
+    }
+
+    ustawFiltrPartnerow() {
+        const partnerzy = new Map(this.oferty.map((o) => [o.partner, o.partnerNazwa]));
+        this.filtrPartnera.replaceChildren(new Option("Wszyscy", "wszyscy"));
+        partnerzy.forEach((nazwa, id) => this.filtrPartnera.append(new Option(nazwa, id)));
     }
 
     pokazOferty() {
@@ -54,9 +89,13 @@ class SklepVoucherow {
         document.getElementById("emailKlienta").focus();
     }
 
-    potwierdzZakup(zdarzenie) {
+    async potwierdzZakup(zdarzenie) {
         zdarzenie.preventDefault();
         if (!this.wybranaOferta || !this.formularzZakupu.reportValidity()) return;
+        if (this.trybApi) {
+            await this.kupPrzezApi();
+            return;
+        }
         this.numerZakupu += 1;
         const kontener = document.getElementById("kodyVoucherow");
         kontener.replaceChildren();
@@ -68,6 +107,33 @@ class SklepVoucherow {
         document.getElementById("zakup").hidden = true;
         document.getElementById("potwierdzenie").hidden = false;
         document.getElementById("potwierdzenie").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async kupPrzezApi() {
+        const email = document.getElementById("emailKlienta").value;
+        try {
+            const odpowiedz = await fetch(`${API_URL}/api/v1/offers/${this.wybranaOferta.id}/purchase`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify({ email })
+            });
+            const dane = await odpowiedz.json().catch(() => ({}));
+            if (!odpowiedz.ok) {
+                const opis = typeof dane.detail === "string" ? dane.detail : "Niepoprawne dane zakupu.";
+                alert(`Zakup nieudany: ${opis}`);
+                return;
+            }
+            const kontener = document.getElementById("kodyVoucherow");
+            const kod = document.createElement("p");
+            kod.textContent = dane.code;
+            kontener.replaceChildren(kod);
+            document.getElementById("zakup").hidden = true;
+            document.getElementById("potwierdzenie").hidden = false;
+            document.getElementById("potwierdzenie").scrollIntoView({ behavior: "smooth" });
+        } catch (blad) {
+            alert("Nie udało się połączyć z API VoucherHub. Sprawdź, czy backend działa.");
+            console.error(blad);
+        }
     }
 
     wrocDoOfert() {
