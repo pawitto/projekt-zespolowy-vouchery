@@ -1,0 +1,12 @@
+**
+!projekt/
+!projekt/pyproject.toml
+!projekt/uv.lock
+!projekt/voucherhub_v2/
+!projekt/voucherhub_v2/**
+!lokalnie/
+!lokalnie/Dockerfile
+!lokalnie/*.py
+**/__pycache__/
+**/.env
+**/.venv/

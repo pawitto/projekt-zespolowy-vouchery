@@ -1,0 +1,12 @@
+[
+  {
+    "id": 2,
+    "nazwa": "Masaż klasyczny całego ciała",
+    "opis": "Kompleksowy masaż rozluźniający napięcia mięśniowe",
+    "czasTrwaniaMin": 60,
+    "cena": 180,
+    "aktywna": true,
+    "dostepnaJakoVoucher": true,
+    "dozwoloneGabinety": []
+  }
+]

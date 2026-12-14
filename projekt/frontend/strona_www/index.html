@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pl" data-api-url="http://127.0.0.1:8000">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VoucherHub – katalog voucherów</title>
+    <link rel="stylesheet" href="styl.css">
+    <script type="module" src="sklep.js"></script>
+</head>
+<body>
+    <header>
+        <div class="wrap bar">
+            <a class="brand" href="./">
+                <svg viewBox="0 0 34 29" aria-hidden="true">
+                    <path fill="currentColor" d="M4 3h26a3 3 0 0 1 3 3v5a4 4 0 0 0 0 8v4a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3v-4a4 4 0 0 0 0-8V6a3 3 0 0 1 3-3"/>
+                    <path d="m9 12 4 6 6-8m5-4v18" stroke="white" stroke-width="2" fill="none"/>
+                </svg>
+                VoucherHub
+            </a>
+            <span class="demo">Wersja demonstracyjna</span>
+            <button type="button" class="details" id="openLookup">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5.5 5.5M7 10l2 2 4-4"/>
+                </svg>
+                Sprawdź kod
+            </button>
+        </div>
+    </header>
+    <main class="wrap">
+        <section class="intro" aria-labelledby="heading">
+            <div class="label">Vouchery i pakiety</div>
+            <h1 id="heading">Czas dla siebie</h1>
+            <p>Wybierz coś dla siebie lub podaruj bliskim chwilę odpoczynku. Kod otrzymasz od razu po zakupie.</p>
+        </section>
+        <div id="pending" hidden>
+            <span>Poprzedni zakup czeka na potwierdzenie.</span>
+            <button id="resume" type="button">Wróć do zakupu</button>
+        </div>
+        <section aria-label="Katalog">
+            <div class="toolbar">
+                <div role="group" aria-label="Rodzaj oferty" id="kinds">
+                    <button type="button" value="" aria-pressed="true">Wszystkie</button>
+                    <button type="button" value="SINGLE" aria-pressed="false">Pojedyncze</button>
+                    <button type="button" value="PACKAGE" aria-pressed="false">Pakiety</button>
+                </div>
+                <select id="partner" aria-label="Partner" disabled>
+                    <option value="">Wszyscy partnerzy</option>
+                </select>
+                <button type="button" id="refresh" title="Odśwież oferty" aria-label="Odśwież oferty" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-14-4M4 13a8 8 0 0 0 14 4"/>
+                    </svg>
+                </button>
+            </div>
+            <noscript>Włącz JavaScript, aby wyświetlić katalog.</noscript>
+            <p id="status" role="status"></p>
+            <div id="offers"></div>
+            <template id="card">
+                <article>
+                    <div class="art"><p class="label"></p></div>
+                    <h2></h2>
+                    <p class="description"></p>
+                    <div class="conditions">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 2 5-4"/>
+                        </svg>
+                        <span class="terms"></span>
+                    </div>
+                    <div class="actions">
+                        <strong class="price"></strong>
+                        <button type="button" class="details">Wybierz <span aria-hidden="true">→</span></button>
+                    </div>
+                </article>
+            </template>
+            <button type="button" id="more" hidden>Pokaż więcej</button>
+        </section>
+        <dialog id="orderDialog" aria-labelledby="title">
+            <form method="dialog"><button class="close" aria-label="Zamknij">×</button></form>
+            <p class="label" id="type"></p>
+            <h2 id="title" tabindex="-1"></h2>
+            <section id="orderPanel">
+                <p class="description" id="description"></p>
+                <ul id="components"></ul>
+                <div class="actions"><span>Cena całkowita</span><strong id="price" class="price"></strong></div>
+                <form id="orderForm">
+                    <label for="email">Adres e-mail</label>
+                    <input type="email" placeholder="klient@example.com" id="email" autocomplete="off" maxlength="320" aria-describedby="demoInfo" required>
+                    <p class="hint" id="demoInfo">Użyj przykładowego adresu. Płatność i wysyłka wiadomości są symulowane. Kody zobaczysz tutaj po zakupie.</p>
+                    <p role="alert" id="orderNotice"></p>
+                    <label class="accept" id="newTerms" hidden>
+                        <input type="checkbox" id="acceptChanges">
+                        Akceptuję aktualną cenę i warunki oferty.
+                    </label>
+                    <button class="details" id="buy" type="submit">Potwierdź zakup</button>
+                </form>
+            </section>
+            <section id="receiptPanel" hidden>
+                <p class="description" id="purchaseSummary"></p>
+                <p class="hint">Dane z chwili zakupu. Bieżący stan odczytasz po wybraniu „Sprawdź kod”.</p>
+                <div id="receiptCodes"></div>
+                <p class="hint">Zapisz kody przed zamknięciem okna. W wersji demonstracyjnej nie wysyłamy e-maili i nie pobieramy pieniędzy.</p>
+                <button type="button" id="printReceipt" class="details">Drukuj lub zapisz jako PDF</button>
+            </section>
+        </dialog>
+        <dialog id="lookupDialog" aria-labelledby="lookupTitle">
+            <form method="dialog"><button class="close" aria-label="Zamknij">×</button></form>
+            <p class="label">Twój voucher</p>
+            <h2 id="lookupTitle">Sprawdź kod</h2>
+            <p class="description">Sprawdzenie ważności nie zużywa wejścia.</p>
+            <form id="lookupForm" autocomplete="off">
+                <label for="code">Kod vouchera</label>
+                <input id="code" placeholder="VH-XXXX-XXXX-XXXX" spellcheck="false" autocapitalize="characters" required autofocus>
+                <button class="details" type="submit">Sprawdź ważność</button>
+            </form>
+            <p role="alert" id="lookupNotice"></p>
+            <div id="lookupResult" aria-live="polite"></div>
+        </dialog>
+    </main>
+    <footer class="wrap">VoucherHub <span>Wersja demonstracyjna · Płatności i wysyłka e-maili są symulowane</span></footer>
+</body>
+</html>

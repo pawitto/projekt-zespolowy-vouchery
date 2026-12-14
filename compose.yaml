@@ -1,0 +1,57 @@
+name: voucherhub-lokalnie-v2
+
+services:
+  pg-v2:
+    image: postgres:18
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: voucherhub
+      POSTGRES_PASSWORD: local_only_voucherhub
+      POSTGRES_DB: voucherhub
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "voucherhub", "-d", "voucherhub"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: lokalnie/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://voucherhub:local_only_voucherhub@pg-v2:5432/voucherhub
+    depends_on:
+      pg-v2:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./partnerzy:/srv/partnerzy:ro
+    networks: [database, default]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  www:
+    image: python:3.14-slim
+    command: ["python", "-m", "http.server", "8080", "--directory", "/site"]
+    volumes:
+      - ./projekt/frontend/strona_www:/site:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  database: {}
+  default: {}
+
+volumes:
+  postgres_data:

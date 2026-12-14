@@ -1,1 +1,0 @@
-# Moduly widokow aplikacji.
