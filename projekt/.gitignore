@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local config / secrets
+.env
+
+# IDE
+.vscode/
+.idea/
+.venv/
+*.pyc
+
+# Tests
+.pytest_cache/

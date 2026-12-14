@@ -1,0 +1,47 @@
+{
+  "A": {
+    "login": "demo_a",
+    "name": "Salon masażu",
+    "mode": "MOCK",
+    "catalog_url": "",
+    "file": "mock/a.json",
+    "format": "partner_a",
+    "demo_markup_percent": "12.00",
+    "terms": {
+      "2": {
+        "max_uses": 1,
+        "validity_days": 90
+      }
+    }
+  },
+  "B": {
+    "login": "demo_b",
+    "name": "Studio fitness",
+    "mode": "MOCK",
+    "catalog_url": "",
+    "file": "mock/b.json",
+    "format": "local",
+    "demo_markup_percent": "10.00",
+    "terms": {
+      "B-10": {
+        "max_uses": 10,
+        "validity_days": 90
+      }
+    }
+  },
+  "C": {
+    "login": "demo_c",
+    "name": "Hotel",
+    "mode": "MOCK",
+    "catalog_url": "",
+    "file": "mock/c.json",
+    "format": "local",
+    "demo_markup_percent": "0.00",
+    "terms": {
+      "C-01": {
+        "max_uses": 1,
+        "validity_days": 90
+      }
+    }
+  }
+}

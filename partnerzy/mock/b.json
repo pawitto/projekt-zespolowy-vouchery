@@ -1,0 +1,10 @@
+[
+  {
+    "external_service_id": "B-10",
+    "name": "Karnet 10 wejść",
+    "description": "Wejścia do klubu fitness.",
+    "base_price": "200.00",
+    "active": true,
+    "voucher_enabled": true
+  }
+]

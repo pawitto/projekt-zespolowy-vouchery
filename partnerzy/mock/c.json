@@ -1,0 +1,10 @@
+[
+  {
+    "external_service_id": "C-01",
+    "name": "Nocleg ze śniadaniem",
+    "description": "Jedna doba hotelowa dla dwóch osób.",
+    "base_price": "350.00",
+    "active": true,
+    "voucher_enabled": true
+  }
+]
